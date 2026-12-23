@@ -1,0 +1,1285 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>The Clockmaker’s Study</title>
+<link rel="icon" href="data:,">
+<style>
+body{margin:0;background:#060e14;display:grid;place-items:center;height:100vh}
+canvas{width:min(100vw,177.7778vh);display:block;outline:none}
+</style>
+<canvas width="1280" height="720" tabindex="0" aria-label="The Clockmaker’s Study. Tab between objects, Enter to inspect, Escape to return."></canvas>
+<script>
+const canvas=document.querySelector('canvas'),c=canvas.getContext('2d')
+const gold='#eec07b',cream='#fff0c4',ink='#101923',black='#100e16',rim='#975431',pi=Math.PI
+function tone(f,d=.25,v=.06,t=0){
+ if(!audio||!sound)return
+ const a=audio.createOscillator(),g=audio.createGain(),now=audio.currentTime+t
+ a.frequency.value=f
+ g.gain.setValueAtTime(v,now)
+ g.gain.exponentialRampToValueAtTime(.0001,now+d)
+ a.connect(g).connect(audio.destination)
+ a.start(now);a.stop(now+d)
+}
+function unlock(){[392,587,784,988].forEach((n,i)=>tone(n,1.5,.085,i*.13))}
+function gradient(x,y,X,Y,...colors){
+ let g=c.createLinearGradient(x,y,X,Y)
+ colors.forEach((a,i)=>g.addColorStop(i/(colors.length-1),a))
+ return g
+}
+const vertical=(y,h,...p)=>gradient(0,y,0,y+h,...p)
+const brass=vertical(60,470,'#fff2b0','#a85b28','#ffdc81','#864023','#ffd68a')
+function fill(p,s,w=1){
+ if(p){c.fillStyle=p;c.fill()}
+ if(s){c.strokeStyle=s;c.lineWidth=w;c.stroke()}
+}
+function box(x,y,w,h,p,s,b=1,r=0){
+ c.beginPath();c.roundRect(x,y,w,h,r);fill(p,s,b)
+}
+function oval(x,y,a,b,p,s,w){c.beginPath();c.ellipse(x,y,a,b,0,0,2*pi);fill(p,s,w)}
+function disc(x,y,r,p,s,w){oval(x,y,r,r,p,s,w)}
+function path(p,s,w,...v){
+ c.beginPath();c.moveTo(v[0],v[1])
+ for(let i=2;i<v.length;i+=2)c.lineTo(v[i],v[i+1])
+ if(p)c.closePath()
+ fill(p,s,w)
+}
+function line(p,w,...v){path(null,p,w,...v)}
+function at(x,y,a,fn){c.save();c.translate(x,y);c.rotate(a);fn();c.restore()}
+function label(t,x,y,n,p=cream,font='Georgia,serif',align='center'){
+ c.font=n+'px '+font;c.fillStyle=p;c.textAlign=align;c.textBaseline='middle';c.fillText(t,x,y)
+}
+function glow(x,y,r,col){
+ let g=c.createRadialGradient(x,y,0,x,y,r)
+ g.addColorStop(0,col);g.addColorStop(1,col.slice(0,7)+'00');disc(x,y,r,g)
+}
+function star(x,y,r,p=gold){
+ path(p,null,0,x,y-r,x+r*.21,y-r*.19,x+r*.8,y,x+r*.21,y+r*.19,x,y+r,x-r*.21,y+r*.19,x-r*.8,y,x-r*.21,y-r*.19)
+}
+function wood(x,y,w,h,r=1){
+ box(x,y,w,h,vertical(y,h,'#b8713b','#69311d','#48201a','#27141a'),black,3,r)
+ line('#eaab64',1,x+2,y+2,x+w-2,y+2)
+}
+function frame(x,y,w,h){
+ box(x-8,y-8,w+16,h+16,black,'#49251b',5)
+ box(x-5,y-5,w+10,h+10,null,brass,6)
+ box(x,y,w,h,ink,gold,1)
+ for(let a of [x,x+w])for(let b of [y,y+h])star(a,b,9,cream)
+}
+let seed=271
+function random(){seed=seed*16807%2147483647;return seed/2147483647}
+function architecture(){
+ box(0,0,1280,560,vertical(60,450,'#0a222c','#226065','#12414b','#071422'))
+ for(let x=0;x<=1280;x+=48)for(let y=60;y<410;y+=66){
+ line('#b8c89222',1,x,y,x+24,y+33,x,y+66,x-24,y+33,x,y)
+ star(x,y,5,'#e9cb7c55')
+ }
+ box(0,390,1280,150,'#281619')
+ for(let x=0;x<1280;x+=90)box(x+6,406,78,108,'#402121','#804328',3)
+ for(let y of [60,387,520])wood(0,y,1280,16)
+ box(0,536,1280,115,vertical(536,95,'#321c1c','#79432c','#29151b'))
+ for(let i=-12;i<=12;i++)line('#211319',3,640+i*63,536,640+i*96,636)
+ for(let y of [550,571,600])line('#29171a',2,0,y,1280,y)
+ for(let i=0;i<390;i++){
+ let x=random()*1280,y=536+random()*85
+ line('#ef985620',1,x,y,x+random()*88,y)
+ }
+ // Moonlit arched window
+ c.save()
+ c.beginPath();c.arc(340,201,98,pi,2*pi);c.lineTo(438,384);c.lineTo(242,384);c.closePath()
+ fill(vertical(103,270,'#12214a','#3189a3','#ffd18b'),black,20);c.clip()
+ glow(372,180,122,'#fdfbccaa');disc(372,180,31,'#ffface')
+ for(let i=0;i<65;i++)star(240+random()*200,106+random()*170,random()*3,cream)
+ for(let j=0;j<3;j++)for(let x=227;x<450;x+=24){
+ let y=277+37*j-random()*48,p=['#39617a','#1f4058','#102837'][j]
+ box(x,y,26,150,p);path(p,null,0,x-4,y,x+13,y-random()*48,x+30,y)
+ for(let k=0;k<3;k++)box(x+5+k*6,y+7,3,7,random()>.6?gold:ink)
+ }
+ for(let x of [293,340,387])box(x,85,6,315,black)
+ for(let y of [215,287])box(230,y,220,7,black)
+ c.restore();wood(222,373,236,17)
+ for(let x of [221,442]){wood(x,190,14,190);box(x+3,192,2,180,gold)}
+}
+function library(){
+ wood(18,99,186,432);wood(6,90,210,21)
+ for(let y=119;y<500;y+=97){
+ box(34,y,154,86,black)
+ for(let x=37;x<172;){
+ let w=9+random()*13,h=45+random()*36
+ let color=['#804029','#235158','#873435','#78502b','#293447'][Math.floor(random()*5)]
+ box(x,y+85-h,w,h,gradient(x,0,x+w,0,black,color,color,black),black,1,2)
+ for(let k of [8,12,h-8])box(x+2,y+85-h+k,w-4,1,gold)
+ star(x+w/2,y+114-h,4,gold)
+ x+=w
+ }
+ wood(25,y+85,172,12)
+ }
+ wood(8,504,204,32)
+}
+function rug(){
+ const poly=(d,p,s,w)=>path(p,s,w,310+d,539+d*.14,970-d,539+d*.14,1100-d*1.5,628-d*.2,180+d*1.5,628-d*.2)
+ poly(0,'#722330',black,5);poly(10,null,gold,2);poly(35,'#16333b',gold,2);poly(50,'#972f31',gold,1)
+ for(let i=-7;i<=7;i++){
+ let x=640+i*44
+ path(i%2?'#dc904b':'#24444a',gold,1,x-21,583,x,572,x+21,583,x,594)
+ star(x,583,8)
+ }
+ for(let i=0;i<47;i++)for(let sign of [-1,1]){
+ let x=640+sign*(330+i*2.86),y=539+i*1.95
+ line('#e6b273',1,x,y,x+sign*12,y)
+ }
+ if(state.rug)path('#dc9d60',black,2,890,607,986,567,1000,600)
+}
+function keyhole(x,y){
+ disc(x,y,16,brass,black,2);disc(x,y,5,black)
+ path(black,null,0,x,y,x-5,y+11,x+5,y+11)
+}
+function writingDesk(){
+ oval(439,537,255,15,'#0c0913aa')
+ for(let x of [237,599]){
+ wood(x,421,34,116,6)
+ for(let y of [470,513,528])wood(x-4,y,42,9,3)
+ }
+ wood(236,409,394,61)
+ for(let x of [244,503]){wood(x,422,118,39);disc(x+59,441,7,brass,black,2)}
+ let y=422+17*slide
+ if(state.desk)box(368,422,129,25,black)
+ wood(368,y,129,39);keyhole(432,y+19)
+ wood(214,398,439,22,4)
+ // Books, correspondence and quill
+ for(let i=0;i<3;i++){
+ let x=515+i%2*9,y=385-i*14
+ box(x,y,99,13,i===1?'#86332b':'#143340',black,2,3)
+ box(x+10,y+2,87,8,'#c59a64')
+ }
+ path('#e7bd81',rim,1,367,396,401,381,483,386,471,398)
+ box(481,374,29,23,ink,gold,1,5);box(485,368,21,8,brass)
+ path('#f1d19b',null,0,493,376,504,329,534,297,530,326,517,339,526,336,513,352)
+ line(rim,2,492,378,526,311)
+ // Pleated reading lamp
+ glow(301,332,190,'#ff991687')
+ oval(301,390,45,8,brass,black,2);box(295,300,12,89,brass,black,2)
+ disc(301,367,12,brass);disc(301,306,20,cream)
+ for(let i=-5;i<5;i++)path(i%2?'#ffc45a':'#ffdf87',rim,.7,301+i*6,250,307+i*6,250,314+i*13,308,301+i*13,308)
+ oval(301,250,31,5,brass);disc(301,242,6,gold)
+ glow(301,316,100,'#ffcc5199')
+}
+function clock(){
+ wood(501,129,134,148,30)
+ wood(521,238,94,79,12)
+ box(534,251,68,53,black,gold,1,18)
+ line(gold,4,568,249,568,282);disc(568,283,16,brass)
+ wood(508,307,120,14)
+ if(state.clock){wood(518,321,100,32);label('R U G',568,337,17)}
+ disc(568,185,88,ink,black,7);disc(568,185,82,brass)
+ disc(568,185,72,vertical(113,144,'#d5944b','#fff1bc','#e9b870'),black,3)
+ disc(568,185,46,null,rim,1)
+ for(let i=0;i<60;i++){
+ at(568,185,i*pi/30,()=>line(ink,1,0,-68,0,-65))
+ if(i%5===0)label(i/5||12,568+56*Math.sin(i*pi/30),185-56*Math.cos(i*pi/30),17,black)
+ }
+ for(let [a,l] of [[state.clock?time*pi/6:-1,36],[state.clock?0:.9,51]])at(568,185,a,()=>path(ink,null,0,0,-l,-5,-22,0,12,5,-22))
+ disc(568,185,6,rim)
+}
+const carvings='47296',birdRows=[3,1,4]
+const perchCode=birdRows.map(row=>carvings[row]).join('')
+function painting(x,y,scale){
+ at(x,y,0,()=>{
+ c.scale(scale,scale)
+ frame(0,0,262,162)
+ box(0,0,262,162,vertical(0,162,'#38526b','#ff9460','#ffda83','#8b4141'))
+ disc(183,60,34,'#ffe8aa')
+ for(let j=0;j<3;j++)for(let k=0;k<7;k++){
+ let h=98+j*23
+ path(['#ab5651','#713749','#34263b'][j],null,0,k*40,h+18,k*40+21,h-14*Math.cos(k+j),Math.min(262,k*40+55),h+20,Math.min(262,k*40+55),162,k*40,162)
+ }
+ for(let i=0;i<5;i++){
+ let y=24+i*28
+ line('#341b2b',3,27,y,239,y)
+ for(let x of [40,222])path('#341b2b',null,0,x,y,x-8,y-10,x,y-8,x+4,y)
+ box(0,y-13,29,27,'#572d22',gold)
+ label(carvings[i],14,y+1,21,gold)
+ }
+ birdRows.forEach((row,i)=>at(71+i*63,24+row*28,0,()=>{
+ const p='#151423'
+ line(p,2,-5,0,-5,-10,4,-9,4,0)
+ path(p,null,0,-7,-20,-28,-1,-9,-6)
+ oval(0,-14,15,11,p);disc(10,-23,9,p)
+ path(p,null,0,16,-26,28,-22,16,-20)
+ disc(12,-25,1.8,cream)
+ path('#345065',null,0,-16,-11,1,-21,7,-14)
+ }))
+ box(238,0,24,162,'#452222',gold);for(let i=0;i<5;i++)star(250,24+i*28,7)
+ })
+}
+function vault(){
+ wood(696,501,221,35)
+ box(703,315,207,188,vertical(315,188,'#4e6166','#162535','#0b111c'),black,6,13)
+ box(715,327,183,163,state.safe?black:'#20313a',gold,2,9)
+ for(let x of [729,882])for(let y of [341,475])disc(x,y,4,brass)
+ if(state.safe){
+ line('#3b3136',5,724,435,883,435)
+ box(886,326,38,170,'#405059',black,4)
+ return
+ }
+ for(let y of [361,439])box(889,y,16,29,brass,black,2)
+ disc(792,401,61,black,gold,3);disc(792,401,52,brass)
+ disc(792,401,42,ink,black,3)
+ for(let i=0;i<40;i++)at(792,401,i*pi/20,()=>line(cream,i%4?1:3,0,-39,0,i%4?-35:-30))
+ disc(792,401,21,brass,black,3)
+ if(state.mounted)line(gold,4,792,401,792,361)
+ box(858,368,13,69,brass,black,2,6)
+ label('◆   ◆   ◆',792,474,13,gold)
+}
+function door(){
+ wood(969,99,237,437);wood(958,90,259,26)
+ box(986,122,202,414,black)
+ if(state.won){
+ box(988,124,198,412,vertical(124,412,'#447eaa','#ffc887','#fffbd2'))
+ disc(1061,342,43,cream)
+ for(let i=0;i<8;i++)path('#386075',null,0,988+i*20,440,1010+i*20,393+Math.sin(i)*30,1042+i*20,440)
+ box(988,438,198,98,'#a3c5ba')
+ let edge=990+135*swing;path('#492524',gold,3,edge,122+26*swing,1184,122,1184,535,edge,535-33*swing);disc(edge+12,367,10,brass)
+ glow(1055,421,238,'#ffdb8899')
+ path('#ffe39888',null,0,988,536,1186,536,1251,614,813,614)
+ return
+ }
+ wood(991,125,192,404)
+ for(let [y,h] of [[143,204],[397,114]]){
+ box(1007,y,160,h,'#371c1b',black,4)
+ box(1015,y+8,144,h-16,vertical(y,h,'#8c4626','#53241e'),gold)
+ }
+ at(1087,245,0,()=>{
+ for(let i=0;i<12;i++)at(0,0,i*pi/6,()=>star(0,-48,6))
+ disc(0,0,35,null,gold,1);star(0,0,32)
+ })
+ box(1005,349,37,46,black,gold,1,10);disc(1023,370,15,brass,black,2)
+ box(1199,283,70,115,ink,black,4,7);box(1204,288,60,105,null,gold,1,6)
+ box(1211,298,46,16,'#07151a');label('– – – –',1234,306,12,'#ff9061')
+ for(let i=0;i<12;i++)box(1211+i%3*16,322+Math.floor(i/3)*16,13,12,brass)
+}
+function elapsed(){
+ let s=start?Math.floor(((end||Date.now())-start)/1000):0
+ return [Math.floor(s/60),s%60].map(n=>String(n).padStart(2,'0')).join(':')
+}
+function button(name,x,y,w,h,action){
+ buttons.push({name,x,y,w,h,action})
+}
+function control(name,x,y,w,h,action,lit=false){
+ box(x,y,w,h,lit?gold:'#18343b',gold,1,6)
+ label(name,x+w/2,y+h/2+1,19,lit?black:cream)
+ button(name,x,y,w,h,action)
+}
+// The apprentice's last night
+const state={},seen=new Set(),bag=[],found=[],logbook=[]
+let view='intro',message='',selected='',highlight='',hints=0,start,end,buttons=[],mouse=[-1,-1],focusIndex=-1
+let audio,sound=true,beat=0,code='',dial='',target=0,angle=0,hour=10,minute=2,slide=0,swing=0,transition=0
+const lullaby=['III','I','II','IV'],tune=lullaby.map(n=>['I','II','III','IV'].indexOf(n)+1).join(''),pitches=[392,494,587,784]
+function ambience(){
+ if(!audio||!sound||end)return
+ tone(beat%2?690:840,.055,.018)
+ if(beat%4===0){const root=phase().root;tone(root,4,.018);tone(root*1.5,4,.011)}
+ if(!view&&beat%16<6)tone([311,370,466,554,523,370][beat%16],2.5,.009)
+ beat++
+}
+setInterval(ambience,1000)
+function sweep(from,to,d){
+ if(!audio||!sound)return
+ const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime
+ o.type='triangle';o.frequency.value=from;o.frequency.exponentialRampToValueAtTime(to,t+d)
+ g.gain.value=.09;g.gain.exponentialRampToValueAtTime(.001,t+d)
+ o.connect(g).connect(audio.destination);o.start();o.stop(t+d)
+}
+function mute(){sound=!sound;if(audio)sound?audio.resume():audio.suspend()}
+function say(t){message=t}
+function reject(t){sweep(135,43,.38);say(t)}
+function show(v,t=''){
+ view=v;selected='';code=dial='';transition=performance.now();say(t)
+}
+function learn(k,t){
+ if(!state[k]){state[k]=true;logbook.push(t);tone(830,.55)}
+ say(t)
+}
+function add(...ids){bag.push(...ids);found.push(...ids)}
+function consume(...ids){for(const id of ids)bag.splice(bag.indexOf(id),1)}
+function solve(k,t,...reward){
+ show('');learn(k,t);add(...reward);unlock()
+}
+function combine(id){
+ if(id==='Compass')return say('Brass compass   •   '+guideRoom(nextStep()[1]))
+ if(!selected){selected=id;return say(descriptions[id])}
+ if(selected===id){selected='';return say('Put away.')}
+ const pair=(a,b)=>[selected,id].includes(a)&&[selected,id].includes(b)
+ if(pair('Oil','Rusty key')){
+ consume('Rusty key');add('Brass key');selected='Brass key'
+ learn('clean','The key turns. Behind the clock, a hatch has the same socket.')
+ }else if(pair('Left half','Right half')){
+ consume('Left half','Right half');add('Door slip');selected='Door slip'
+ learn('joined','The star is whole. Door slip   •   '+slipText)
+ }else{selected=id;say(descriptions[id])}
+}
+const marks={moon:6,flame:3,feather:8}
+const dawn=12/2,callHour=dawn+marks.flame
+// The two paper fragments preserve the old latch. Their source marks
+// are the extreme music keys and the feather's value and gap to the moon.
+const slipDigits=[Math.max(...tune),Math.min(...tune),marks.feather,marks.feather-marks.moon]
+const leftText=slipDigits.slice(0,2).join(' ')+' – –',rightText='– – '+slipDigits.slice(2).join(' '),slipText=slipDigits.join(' ')
+const rooms=['Study','Workshop','Gear Chamber','Cellar','Attic']
+let place=0,time=10,page=0,tilt=0,rotors=[12,12,12],loads=[],die=0
+const weights=[2,3,5,7],visited=new Set([0])
+const mass=()=>marks.moon+marks.flame
+const dateCode=()=>[callHour,mass()+dawn].map(n=>String(n).padStart(2,'0')).join('')
+
+const descriptions={Compass:'Brass compass',Lantern:'Hold its light over hidden ink.','Oil':'Fine machine oil. Select a seized item to lubricate it.','Rusty key':'The key’s teeth are seized with rust.','Lens':'A reading lens for faded ink.','Brass key':'The teeth match the desk lock.','Pointer':'A needle with a square socket for a dial.','Frame key':'A little key engraved with three birds.','Left half':leftText+'    •    A torn page from a book of songs.','Right half':rightText+'    •    The other side of a star.','Door slip':'The rejoined slip reads   '+slipText}
+function nextStep(){
+ return [
+ [!state.clock,'Clock','Set the hands as the farewell asks.','Compare the lengths of the two hands.'],
+ [!state.rug,'Rug','Follow the word inside the clock.','Inspect the fringe of the floor covering.'],
+ [!state.moon,'Window','Find the marks named in the clock.','Look at the source of the cold light.'],
+ [!state.flame,'Candle','Find the remaining marks.','Examine the wax by the safe.'],
+ [!state.feather,'Quill','Find the remaining marks.','Look beside the ink bottle.'],
+ [!state.journal,'Journal','Open the journal on the shelf.','Order the three marks as the clock lists them.'],
+ [!state.music,'Music box','Play the journal melody.','Read the journal from left to right.'],
+ [!state.letter,'Letter','Decipher the faded letter.','Select the lens before examining the paper.'],
+ [!state.oil,'Bookshelf','Find the supply mentioned in the letter.','Search the clockmaker’s books.'],
+ [!state.clean,'Oil','Restore the rusty key.','Select the oil and then the rusty key.'],
+ [!state.desk,'Drawer','Open the desk.','Use the restored key on the middle drawer.'],
+ [!state.frame,'Painting','Release the painting’s shutter.','Select the bird key and inspect the frame.'],
+ [!state.rule,'Bookshelf','Find the birds’ songbook.','Search the shelves again after seeing the birds.'],
+ [!state.mounted,'Safe','Complete the safe dial.','Fit the square socket to the safe.'],
+ [!state.safe,'Painting','Read the perches and open the safe.','Match each bird to a carved row in song order.'],
+ [!state.second,'Bookshelf','Trace the torn page to its source.','Return to the book of songs.'],
+ [!state.joined,'Left half','Reconstruct the slip.','Select one torn half, then the other.'],
+ [!state.keypad,'Keypad','Retract the first door bolt.','Use the assembled slip.'],
+ [!state.hinge,'Hatch','Inspect the hatch behind the clock.','Oil its hinge.'],
+ [!state.passage,'Hatch','Wind the hidden door.','Use the restored key at the hatch.'],
+ [!state.diary,'Diary','Read the workshop diary.','Examine the open book on the bench.'],
+ [!state.seam,'Candle','Light the seam of the painting.','Tilt the study candle toward the birds.'],
+ [!state.portrait,'Portrait','Check the sister’s portrait.','Inspect her eyes through the lens.'],
+ [!state.watch&&time!==dawn,'Clock','Return to first light.','Set the clock to the original hour.'],
+ [!state.watch,'Watch','Release the workshop watch.','Focus daylight on the thread with the lens.'],
+ [!state.press,'Press','Stamp the unfinished watch.','Use the frame key and match the portrait seal.'],
+ [!state.oiled,'Train','Free the tower gears.','Oil the large gear train.'],
+ [!state.gears,'Train','Align the gears.','Use the portrait order and journal marks.'],
+ [!state.balance,'Scales','Balance the cellar scales.','Add the two marks named by the gears.'],
+  [!state.vault&&time!==dawn,'Clock','Seek the portrait in morning light.','Wind to first light.'],
+ [!state.vault,'Mini safe','Read the carving under the portrait.','Use the three marks in carving order.'],
+ [!state.gauge&&time!==noon,'Clock','Follow the blueprint’s sun.','Choose the highest sun.'],
+ [!state.plan,'Blueprint','Read the bench drawing.','Examine the blue roll by the diary.'],
+ [!state.gauge,'Gauge','Calibrate the tower.','Apply the drawing to the sunlit gauge.'],
+ [!state.barrel&&time!==dusk,'Clock','Lengthen the cellar shadows.','Choose the setting sun.'],
+ [!state.weights,'Weights','Check the spare weights.','Look beside the scales.'],
+ [!state.barrel,'Barrel','Release the brass hoops.','Use the weight clues on the barrel.'],
+ [!state.signal,'Relay','Connect the workshop relay.','Bridge the contacts with the pointer.'],
+ [!state.cuckoo,'Clock','Wake the cuckoo.','Wind at the hour named on the scales.'],
+ [!state.attic&&time!==midnight,'Clock','Restore the cuckoo hour.','Check the hour on the scales.'],
+ [!state.attic,'Envelope','Open the attic letter.','Use the dial pointer to slit the envelope.'],
+ [!state.bells,'Clock','Play the tower bells.','Apply the letter to the journal melody.'],
+ [!state.date,'Keypad','Enter the date he vanished.','Combine the bell message, letter and clock.'],
+ [!state.delivered,'Bench','Leave the attic letter on the bench.','Visit the writing mat in the workshop.'],
+ [!state.finalWind,'Clock','Wind again at the last hour.','Turn the dial to the darkest sky.'],
+ [true,'Door','Choose your way out.','Try the front door.']
+
+ ].find(s=>s[0])
+}
+function hint(){
+ if(hints===3)return say('No hints remain.')
+ hints++;const [,name,,tip]=nextStep();show('',tip);highlight=destination(name)
+}
+function clockLock(){
+ if(state.clock)return setTime()
+ if(hour!==dawn||minute!==0)return reject('The escapement catches. Check the farewell.')
+ time=hour;solve('clock','Clock drawer   •   RUG     /     Journal marks   •   Moon, Flame, Feather')
+}
+function journalLock(){
+ if(!state.moon||!state.flame||!state.feather)return reject('Find all three marks before trying the clasp.')
+ if(code!==['moon','flame','feather'].map(k=>marks[k]).join('')){code='';return reject('The journal clasp stays shut. Check the order.')}
+ solve('journal','Journal   •   “Our lullaby on the music box was '+lullaby.join('   ')+'.”')
+}
+function musicLock(){
+ if(view==='bells')return ring()
+ if(code!==tune){code='';return reject('A sour chord. The box resets.')}
+ if(state.music)return solve('encore','Encore   •   The safe resonates with the perches.')
+ solve('music','A lens under the comb. “Read my last letter.”','Lens')
+}
+function turn(n){
+ if(!state.mounted)return reject('The dial needs a pointer.')
+ say('Choose three stops, then pull the handle.')
+ target+=(n-target+10)%10||10
+ dial=(dial.length===3?'':dial)+n
+ sweep(580,170,.14)
+}
+function pull(){
+ if(!state.mounted||!state.frame||!state.rule||dial!==perchCode){
+ dial='';target=0;return reject('The bolts hold. The dial springs back.')
+ }
+ solve('safe','Safe   •   '+leftText+'    A page torn from the songbook.','Left half')
+}
+function exitLock(){
+ if(!state.joined){code='';return reject('The star-shaped slip must be whole.')}
+ if(code!==slipDigits.join('')){code='';return reject('The latch refuses. Check the joined slip.')}
+ solve('keypad','The first bolt slides back. The last asks when he vanished.')
+}
+function escapeHouse(id){
+ ending=id;earned.add(id)
+ try{localStorage.setItem('study.endings',JSON.stringify([...earned]))}catch{}
+ end=Date.now();state.won=true;show('win');sweep(85,230,1.3);unlock()
+}
+
+function mark(k,name){
+ if(!state.clock)return say('No trace of his work here.')
+ learn(k,name+' mark   •   '+marks[k])
+}
+function shelves(){
+ if(state.safe&&!state.second){add('Right half');return learn('second','Songbook   •   '+rightText+'    The matching tear!')}
+ if(state.frame)return learn('rule','Songbook   •   Read the perches from left to right.')
+ if(state.letter&&!state.oil){add('Oil');return learn('oil','A tiny oil flask inside the hollow binding.')}
+ say('Dust and cracked leather.')
+}
+function drawer(){
+ if(state.desk)return say('Two empty impressions in the velvet.')
+ if(selected!=='Brass key')return reject(selected==='Rusty key'?'The teeth won’t turn.':'The drawer stays locked.')
+ selected='';sweep(255,68,.62)
+ solve('desk','Desk   •   A dial pointer and a key engraved with birds.','Pointer','Frame key')
+}
+function frameLock(){
+ if(!state.frame){
+ if(selected!=='Frame key')return reject('A shutter covers the frame. A tiny lock holds it.')
+ selected='';learn('frame','Frame   •   “Their order lies in the songbook.”');unlock()
+ }
+ show('painting','A brass plaque reads “Their order lies in the songbook.”')
+}
+function safeLock(){
+ if(state.safe)return say('Nothing left inside.')
+ if(!state.mounted){
+ if(selected!=='Pointer')return reject('A bare square spindle. The handle will not turn.')
+ selected='';learn('mounted','The dial pointer clicks into place.')
+ }
+ show('dial',state.encore?'Encore   •   Follow the branches, not the heights of the birds.':'Choose three stops, then pull the handle.')
+}
+// Every room target has a separate observation before an action.
+function inspectRoom(){
+ function spot(name,x,y,w,h,description,action){
+ button(name,x,y,w,h,()=>{
+ sweep(92,45,.12)
+ if(!seen.has(name)||!action){
+   seen.add(name);say(description);return
+ }
+ action()
+ })
+ }
+ extraSpots(spot)
+ if(place)return explore(spot)
+ spot(state.clean?'Hatch':'Moulding',455,269,61,80,state.clean?'A folded door behind the clock. Rust on its hinge.':'Dark wood with a faint scratch.',state.clean?hatch:null)
+ spot('Clock',478,91,179,244,'His clock has stopped. The winding wheels still turn.',()=>state.clock?show('clock','Choose the light, then wind.'):show('clock','Short hand to the floor. Long hand to the sky.'))
+ if(!state.passage)spot('Rug',276,542,724,71,'We wove this rug together the winter the river froze.',()=>{
+ if(!state.clock||state.rug)return say('The weave lies flat.')
+ add('Rusty key');learn('rug','A rusty desk key beneath the fringe.')
+ })
+ spot('Window',236,95,202,140,'The moon hangs over the sleeping town.',()=>mark('moon','Moon'))
+ spot('Candle',831,240,61,75,'A pool of wax gathers on the brass foot.',()=>state.frame&&state.diary?show('candle','Aim the flame at the seam below the birds.'):mark('flame','Flame'))
+ spot('Quill',485,331,56,68,'His pen still smells of iron and oak.',()=>mark('feather','Feather'))
+ spot('Journal',34,311,148,86,'A leather journal with a numerical clasp.',()=>state.journal?say('Our lullaby   •   '+lullaby.join('   ')):state.clock?show('journal','Arrange the marks in the order found in the clock.'):say('The clasp is cold.'))
+ spot('Portrait',21,120,81,86,'His sister’s gaze follows you across the floor.',portrait)
+ spot('Bookshelf',15,98,190,425,'Dusty volumes on clocks and songbirds.',shelves)
+ spot('Music box',533,349,94,52,'Four ivory keys on a little walnut box.',()=>state.journal?show('music','Play the journal melody.'):say('The lid is silent.'))
+ spot('Letter',362,352,118,48,'A farewell faded almost to nothing.',()=>{
+ if(!state.music||selected!=='Lens')return say('The ink has faded.')
+ learn('letter','Letter   •   “I hid the oil in a hollow book.”')
+ })
+ spot('Drawer',355,414,153,69,'The middle drawer has a stubborn brass lock.',drawer)
+ spot('Painting',662,98,289,188,'Three birds in a locked folding frame.',frameLock)
+ spot('Safe',696,317,227,216,'A dial safe with a heavy handle.',safeLock)
+ spot('Door',972,98,218,435,'A star is cut into the oak. The handle resists.',()=>state.balance?show('choice'):say('The door is barred.'))
+ spot('Keypad',1194,279,84,126,'A keypad with a slot shaped like a star.',()=>state.date?show('choice'):state.keypad?show('date','When did the clockmaker vanish?'):state.safe?show('pad','Enter the digits and press the return arrow.'):say('The panel sleeps.'))
+ spot('Tea',232,349,68,50,'Two cups every night. Tonight he set out only mine.')
+ spot('Lamp',222,235,138,110,'A moth circles the light, always turning west.')
+ spot('Brooch',908,287,61,29,'His guild pin. The blue enamel hides a maker’s flaw.')
+}
+function props(){
+ // Shuttered triptych
+ if(!state.frame){
+ for(let i=0;i<3;i++){
+ let x=675+i*87
+ wood(x,113,87,162)
+ box(x+6,120,75,147,'#214047',gold,1)
+ for(let k=0;k<8;k++)line('#79948a44',1,x+12,131+k*15,x+74,158+k*15)
+ disc(x+43,191,31,'#142834',gold)
+ at(x+43,191,i*.25-.25,()=>{
+ path(gold,null,0,-29,-10,-4,-5,2,0,25,-15,10,5,0,10,-6,6)
+ })
+ star(x+43,139,8);star(x+43,244,8)
+ }
+ keyhole(804,261)
+ }
+ // Portrait and gilt folio
+ frame(33,128,61,70);oval(63,162,25,32,'#753f33')
+ oval(63,154,15,20,black);oval(65,157,11,14,'#db9561')
+ path(ink,null,0,41,188,57,169,72,169,85,188)
+ for(let x of [61,70])disc(x,155,1.7,ink)
+ box(45,317,127,77,'#792d2d',black,4,5);box(51,323,115,65,null,gold)
+ label('JOURNAL',108,345,16);keyhole(108,371)
+ // Box, cup, letter seal and brooch
+ wood(532,352,96,47,5);box(538,357,84,22,ink,gold)
+ label('♫',580,368,20,gold)
+ for(let i=0;i<4;i++)box(542+i*20,380,17,15,cream,black)
+ disc(253,380,9,null,gold,3);box(257,370,34,24,'#b9d2bf',ink,2,8)
+ oval(274,371,17,5,rim,cream);oval(274,395,29,3,cream)
+ disc(421,389,7,'#982218',gold);star(421,389,4)
+ oval(934,301,19,12,'#376b94',gold,3);star(934,301,9)
+ oval(859,312,25,5,brass);box(850,275,18,35,'#f5d39b',rim)
+}
+// Cache the joinery and paper grain. Keep dust and candlelight live.
+const paperGrain=document.createElement('canvas')
+paperGrain.width=paperGrain.height=192
+const gc=paperGrain.getContext('2d')
+const pixels=gc.createImageData(192,192)
+for(let i=0;i<pixels.data.length;i+=4){
+ const light=random()>.5?255:0
+ pixels.data.set([light,light,light,random()*12],i)
+}
+gc.putImageData(pixels,0,0)
+const texture=c.createPattern(paperGrain,'repeat')
+let still=document.createElement('canvas'),stamp=''
+still.width=1280;still.height=720
+function room(now){
+ let key=[time,state.clock,state.rug,state.desk,state.frame,state.safe,state.mounted,state.won,slide,swing].join('/')
+ if(stamp!==key){
+ seed=271
+ architecture()
+ for(const [x,y,w,h] of [[15,98,194,437],[502,117,146,191],[673,112,268,167],[968,92,241,441],[701,318,211,208]]){
+ c.save();c.shadowBlur=23;c.shadowOffsetY=11;c.shadowOffsetX=7;c.shadowColor='#080610cb'
+ box(x,y,w,h,black);c.restore()
+ }
+ library();rug();writingDesk();clock();painting(675,113,1);vault();door();props()
+ box(0,60,1280,555,texture)
+ box(0,60,1280,555,gradient(0,0,1280,0,'#06091a59','#06091a00','#06091a00','#06091a00','#06091a3a'))
+ still.getContext('2d').drawImage(canvas,0,0);stamp=key
+ }else c.drawImage(still,0,0)
+ const t=now/1000,f=Math.sin(t*14)+Math.cos(t*21)
+ glow(859,273,99+f*7,'#ff991996')
+ oval(859+f,266,5,11+f,'#ffad39');oval(859,269,3,7,cream)
+ glow(300,317,142+f*3,'#ffae351e')
+ for(let i=0;i<80;i++){
+ let x=208+(i*173)%733+Math.sin(i+t*.4)*21,y=100+(i*137+400-t*3%400)%400
+ disc(x,y,1+i%3*.25,'#ffe5a553')
+ }
+}
+function itemArt(id,x,y){
+ at(x,y,-.26,()=>{
+ if(id.includes('key')){
+ let p=id==='Rusty key'?'#cb774b':id==='Frame key'?'#b9dfdf':gold
+ disc(-14,0,10,null,p,4);line(p,4,-4,0,24,0,24,9);line(p,4,15,0,15,7)
+ }else if(id==='Pointer'){
+ path(gold,null,0,-27,4,14,-6,31,0,14,5);disc(-15,1,6,ink,gold,3)
+ }else if(id==='Lens'){
+ disc(-6,-2,14,'#659198',gold,3);line(gold,5,6,7,23,19);star(-10,-6,6,cream)
+ }else if(id==='Oil'){
+ box(-5,-17,10,12,brass);box(-11,-9,22,24,'#93471c',gold,2,4);star(0,3,8)
+ }else{
+ box(-16,-15,32,30,cream,rim);star(0,0,10,rim)
+ if(id!=='Door slip')box(id==='Left half'?0:-16,-15,16,30,ink)
+ }
+ })
+}
+function hud(){
+ box(0,0,1280,61,ink);line(gold,2,0,60,1280,60)
+ star(32,30,17);label('The Clockmaker’s Study',58,32,29,cream,'Georgia','left')
+ label(elapsed(),467,32,20,gold,'monospace')
+ label('FOUND  '+found.length,594,32,16,gold,'monospace')
+ control('Log',684,11,87,38,()=>{page=Math.max(0,Math.ceil(logbook.length/13)-1);show('log')})
+ control('Help',784,11,87,38,()=>show('help'))
+ control('Reset',884,11,87,38,()=>show('reset'))
+ control(sound?'Sound on':'Muted',984,11,116,38,mute)
+ control('Hint  '+(3-hints)+' / 3',1113,11,142,38,hint,true)
+ box(0,614,1280,106,ink);line(gold,2,0,614,1280,614)
+ label('ITEMS',53,642,17,gold)
+ for(let i=0;i<10;i++){
+ const id=bag[i],x=105+i*115
+ box(x,620,109,45,id&&selected===id?'#744f29':'#192935',id?gold:'#415259',1,6)
+ if(!id){star(x+55,642,8,'#536370');continue}
+ at(x+20,642,0,()=>{
+ c.scale(.52,.52)
+ if(id==='Lantern')lantern(0,0)
+ else if(id==='Compass'){disc(0,0,22,ink,gold,3);star(0,0,20)}
+ else itemArt(id,0,0)
+ })
+ label(id,x+70,643,15)
+ button(id,x,620,109,45,()=>combine(id))
+ }
+ chainBar()
+}
+function numberPad(submit){
+ box(647,121,263,395,'#263c44',gold,3,12)
+ box(665,141,226,65,black)
+ let size=['pad','date'].includes(view)?4:3
+ label(code.padEnd(size,'–').split('').join(' '),780,175,32,gold,'monospace')
+ Array.from('123456789⌫0↵').forEach((n,i)=>control(n,666+i%3*78,222+Math.floor(i/3)*71,68,61,()=>{
+ if(n==='↵')return submit()
+ if(n==='⌫')code=code.slice(0,-1)
+ else code=(code.length===size?'':code)+n
+ },n==='↵'))
+}
+function paper(){
+ at(468,315,-.045,()=>{
+ path('#fce4af',rim,3,-136,-130,136,-130,136,114,88,126,24,108,-16,127,-76,116,-136,134)
+ star(0,-81,27,rim)
+ if(view==='pad'){
+ label('The study door',0,-23,27,rim)
+ label(state.joined?slipText:leftText,0,36,41,ink)
+ label(state.joined?'The star is whole':'Join the torn edges',0,87,18,rim)
+ }else{
+ label('Workshop journal',0,-21,26,rim)
+ label('Moon   /   Flame   /   Feather',0,29,19,ink)
+ label('See your log for marks',0,80,18,rim)
+ }
+ })
+}
+function clockPuzzle(){
+ if(state.clock)return hourDial()
+ label('The last winding',640,133,32)
+ disc(513,324,148,brass);disc(513,324,136,ink,gold,2)
+ for(let i=1;i<=12;i++)label(i,513+110*Math.sin(i*pi/6),324-110*Math.cos(i*pi/6),23)
+ for(let [n,l,w,p] of [[hour,63,8,gold],[minute,97,4,cream]])at(513,324,n*pi/6,()=>line(p,w,0,9,0,-l))
+ disc(513,324,10,brass)
+ control('Short hand',718,223,175,52,()=>hour=(hour+1)%12)
+ control('Long hand',718,289,175,52,()=>minute=(minute+1)%12)
+ control('Wind',718,382,175,54,clockLock,true)
+ if(state.attic)control('Tower bells',718,452,175,39,()=>show('bells','Recall the attic letter.'))
+ label(state.clock?'The cuckoo wakes only on the hour.':'Short hand to the floor. Long hand to the sky.',640,505,21,gold)
+}
+function musicPuzzle(){
+ label(view==='bells'?'The tower bells':'The walnut music box',640,149,34)
+ wood(373,202,534,244,12)
+ box(392,221,496,78,ink,gold)
+ const notes=['I','II','III','IV']
+ label(Array.from(code,n=>notes[n-1]).join('     ')||'·    ·    ·    ·',640,261,32)
+ notes.forEach((n,i)=>control(n,408+i*121,316,101,110,()=>{
+ tone(pitches[i]*(view==='bells'?0.5:1),1.4,.1);code+=i+1
+ if(code.length===4)musicLock()
+ },true))
+ control('Clear',554,465,172,48,()=>code='')
+}
+function dialPuzzle(){
+ label('The brass safe',640,128,31)
+ disc(521,339,178,brass,black,6);disc(521,339,165,ink,gold,3)
+ for(let i=0;i<100;i++)at(521,339,i*pi/50,()=>line(gold,i%5?1:3,0,-158,0,i%5?-151:-145))
+ for(let i=0;i<10;i++){
+ let x=521+120*Math.sin(i*pi/5),y=339-120*Math.cos(i*pi/5)
+ disc(x,y,26,'#25424a',gold,2);label(i,x,y,28)
+ button(String(i),x-26,y-26,52,52,()=>turn(i))
+ }
+ disc(521,339,84,brass);disc(521,339,72,ink,gold,2)
+ if(state.mounted)at(521,339,angle*pi/5,()=>path(gold,black,1,0,-104,-11,-66,-5,29,5,29,11,-66))
+ disc(521,339,16,state.mounted?brass:black,gold,2)
+ label('C O M B I N A T I O N',837,212,15,gold)
+ box(738,237,197,65,black,rim,2,6)
+ label(dial.padEnd(3,'–').split('').join(' '),836,272,38,cream,'monospace')
+ control('Clear',751,329,172,46,()=>dial='')
+ control('Pull handle',740,394,194,56,pull,true)
+}
+function panel(){
+ box(0,61,1280,553,'#030715ad')
+ frame(286,90,708,454)
+ if(view!=='intro')control('×',936,105,44,40,()=>show('','Back in the room.'))
+ if(extraPanel())return
+ if(view==='intro'){
+ star(640,148,31);label('The Clockmaker’s Study',640,222,48)
+ label('A letter to my apprentice',640,271,21,gold)
+ label('“By dawn the workshop will be yours. Start with my clock.',640,334,22)
+ label('Short hand to the floor. Long hand to the sky.”',640,370,22)
+ control('Enter the study',525,437,230,56,()=>{start=Date.now();show('','Examine an object, then click again to act.')},true)
+ }else if(view==='painting'){
+ label('The Evening Chorus',640,126,30);painting(378,171,2)
+ }else if(view==='dial')dialPuzzle()
+ else if(view==='clock')clockPuzzle()
+ else if(view==='music'||view==='bells')musicPuzzle()
+ else if(['gears','balance','date','candle','press'].includes(view))mechanisms()
+ else if(view==='journal'||view==='pad'){paper();numberPad(view==='pad'?exitLock:journalLock)}
+ else if(view==='reset'){
+ label('Begin the night again?',640,247,36)
+ label('All progress will be lost.',640,305,22,gold)
+ control('Cancel',424,380,200,55,()=>show(''))
+ control('Start over',656,380,200,55,()=>location.reload(),true)
+ }else if(view==='help'){
+ label('Workshop guide',640,153,35)
+ ;['Click once to examine, then again to interact.','Select an item before clicking its target.','Select two items in succession to combine them.','Log tracks clues. The compass points to a room.','Tab moves focus. Enter activates. Esc leaves a puzzle.','M toggles sound. Number keys work on the locks.','You have three hints. Wrong guesses cost nothing.'].forEach((t,i)=>label(t,640,217+i*43,21,i%2?gold:cream))
+ }else if(view==='letters'){
+ box(326,126,626,376,vertical(126,376,'#fbe7bb','#ce9d63'),rim,3,4)
+ label('From the clockmaker’s desk',640,168,32,ink)
+ const lines=[
+ '“My sister made the watch case before we quarrelled.',
+ 'For twenty years I kept it hanging by a thread.',
+ 'She sent me a ticket. The dawn train still runs.”',
+ ...(state.press?['Inside the case, two names share a single maker’s mark.']:[]),
+ ...(state.attic?['“I went to meet her. My apprentice, keep the house.',
+ 'The tower bells will tell you when I left.”']:[])
+ ]
+ lines.forEach((t,i)=>label(t,640,222+i*38,21,ink))
+ control('Back to log',548,450,184,40,()=>show('log'))
+ }else if(view==='log'){
+ label('Apprentice’s log',640,124,29)
+ label(nextStep()[2],640,163,21,gold)
+ line(rim,1,322,186,958,186)
+ if(!logbook.length)label('“Short hand to the floor. Long hand to the sky.”',640,280,22)
+ control('Prev',343,476,104,40,()=>page=Math.max(0,page-1));control('Next',832,476,104,40,()=>page=Math.max(0,Math.min(page+1,Math.ceil(logbook.length/13)-1)))
+ label('Page '+(page+1),state.diary?535:640,495,18,gold)
+ if(state.diary)control('Letters',627,476,133,40,()=>show('letters'))
+ logbook.slice(page*13,page*13+13).forEach((t,i)=>label(t,330,205+i*20,17,i%2?gold:cream,'Georgia','left'))
+ }
+}
+function victory(){
+ buttons=[]
+ if(swing<1)return
+ box(0,61,944,553,gradient(0,0,944,0,'#06101adf','#06101aab','transparent'))
+ frame(150,173,634,293)
+ star(467,222,30)
+ label(tales[ending][0],467,289,43)
+ label(tales[ending][1],467,342,20,gold)
+ label('TIME   '+elapsed()+'     HINTS   '+hints+' / 3',467,401,21,cream,'monospace')
+ control('Play again',372,482,190,48,()=>location.reload(),true)
+}
+function draw(){
+ let now=performance.now()
+ buttons=[]
+ if(state.desk)slide=Math.min(1,(now-opened)/440)
+ if(state.won)swing=Math.min(1,(now-finished)/940)
+ angle+=(target-angle)*.14
+ if(place)annex(now);else{room(now);studyExtras()}
+ if(!end)details(now)
+ if(!view){inspectRoom();if(state.passage)travelBar()}
+ hud()
+ if(view==='win')victory()
+ else{
+ if(view==='intro')buttons=[]
+ if(view){
+ c.save();c.globalAlpha=.45+.55*Math.min(1,(now-transition)/165);panel();c.restore()
+ }
+ if(message){
+ c.font='20px Georgia,serif'
+ let w=Math.max(420,c.measureText(message).width+58)
+ let y=state.passage&&!view?499:562
+ box(640-w/2,y,w,42,'#0b1521f5','#c69457',1,20)
+ label(message,640,y+22,20)
+ }
+ }
+ const hit=buttons.find(b=>mouse[0]>=b.x&&mouse[0]<=b.x+b.w&&mouse[1]>=b.y&&mouse[1]<=b.y+b.h)
+ canvas.style.cursor=hit?'pointer':'default'
+ for(let b of buttons){
+ if(b.name===highlight||b===buttons[focusIndex]||b===hit){
+ box(b.x,b.y,b.w,b.h,'#fff3bc19',cream,b.name===highlight?5:2,7)
+ if(!view&&b.y>60&&b.y<560){
+ let x=Math.max(75,Math.min(1205,b.x+b.w/2)),y=Math.max(82,b.y-21)
+ box(x-68,y-16,136,32,ink,gold,1,6);label(b.name,x,y,18)
+ }
+ }
+ }
+ return hit
+}
+let opened=0,finished=0
+function act(b){
+ if(!b)return
+ if(!audio&&window.AudioContext)audio=new AudioContext()
+ tone(470,.08,.035);highlight='';focusIndex=-1
+ b.action()
+ if(state.desk&&!opened)opened=performance.now()
+ if(end&&!finished)finished=performance.now()
+ draw()
+}
+function point(e){
+ let r=canvas.getBoundingClientRect()
+ mouse=[(e.clientX-r.x)*1280/r.width,(e.clientY-r.y)*720/r.height]
+ focusIndex=-1
+}
+canvas.onmousemove=point
+canvas.onclick=e=>{
+ point(e)
+ act(buttons.find(b=>mouse[0]>=b.x&&mouse[0]<=b.x+b.w&&mouse[1]>=b.y&&mouse[1]<=b.y+b.h))
+}
+canvas.onmouseleave=()=>mouse=[-1,-1]
+window.onkeydown=e=>{
+ if(e.key.toLowerCase()==='m')mute()
+ else if(e.key==='Tab'){
+ e.preventDefault();focusIndex=(focusIndex+(e.shiftKey?-1:1)+buttons.length)%buttons.length
+ }else if(e.key==='Enter'&&focusIndex>=0)act(buttons[focusIndex])
+ else if(e.key==='Escape'&&!end&&start)show('','Back in the room.')
+ else if(['pad','journal','dial','date',...Object.keys(pinLocks)].includes(view)){
+ let key=({Enter:view==='dial'?'Pull handle':'↵',Backspace:'⌫'})[e.key]||e.key
+ act(buttons.find(b=>b.name===key))
+ }else if(view==='music'&&/^[1-4]$/.test(e.key))act(buttons.find(b=>b.name===['I','II','III','IV'][+e.key-1]))
+}
+function guideRoom(name){
+ const roomIndex=({Blueprint:1,Bench:1,Gauge:2,Weights:3,Barrel:3,Diary:1,Watch:1,Press:1,Relay:1,Train:2,Scales:3,Envelope:4})[name]||0
+ return rooms[roomIndex]
+}
+function destination(name){
+ const roomName=guideRoom(name)
+ return roomName===rooms[place]?name:roomName
+}
+function travel(i){
+ if(!state.passage)return
+ place=i;visited.add(i);sweep(156,50,.45);show('',rooms[i]+'   •   '+String(time||12).padStart(2,'0')+':00')
+}
+function travelBar(){
+ box(0,548,1280,66,ink);line(gold,1,0,548,1280,548)
+ rooms.forEach((name,i)=>control(name,24+i*218,560,203,42,()=>travel(i),place===i))
+ label(phase().name,1180,582,24,gold)
+}
+function hatch(){
+ if(state.passage)return travel(1)
+ if(!state.hinge){
+ if(selected!=='Oil')return reject('The rusted hinge binds.')
+ selected='';return learn('hinge','Hinge freed. Wind the square socket with the desk key.')
+ }
+ if(selected!=='Brass key')return reject('The spring needs a winding key.')
+ solve('passage','Beyond the clock   •   His workshop, silent since he vanished.')
+}
+const noon=dawn*2,dusk=noon+dawn,midnight=0
+const hours=[
+ {name:'Dawn',value:dawn,root:110,tint:'#ffb563',sky:'#cc7548'},
+ {name:'Noon',value:noon,root:131,tint:'#ffe6a3',sky:'#328caa'},
+ {name:'Dusk',value:dusk,root:87,tint:'#c04b52',sky:'#7d3559'},
+ {name:'Midnight',value:midnight,root:65,tint:'#152354',sky:'#131838'}
+]
+const phase=()=>hours.find(h=>h.value===time)||hours[3]
+function hourDial(){
+ const preview=hours.find(h=>h.value===hour)||phase()
+ label('The four hours',640,132,32)
+ disc(508,335,157,brass,black,4)
+ disc(508,335,145,vertical(190,290,preview.sky,ink),gold,3)
+ for(let i=0;i<60;i++)at(508,335,i*pi/30,()=>line(cream,i%5?1:4,0,-138,0,i%5?-131:-121))
+ disc(508,266,31,cream)
+ if(hour===midnight)disc(521,257,29,preview.sky)
+ at(508,335,hour*pi/12,()=>path(gold,black,2,0,-121,-10,-10,0,23,10,-10))
+ disc(508,335,11,brass)
+ label(preview.name,508,402,28)
+ hours.forEach((h,i)=>control(h.name,707,174+i*55,195,44,()=>{hour=h.value;sweep(420,130,.24)},hour===h.value))
+ control('Wind',707,402,195,49,setTime,true)
+ if(state.attic)control('Tower bells',707,462,195,44,()=>show('bells','Recall the attic letter.'))
+}
+function setTime(){
+ time=hour;minute=0;sweep(300,90,.7)
+ for(let i=0;i<(time%12||12);i++)tone(440,.38,.025,i*.18)
+ if(time!==midnight)state.finalWind=false
+ if(time===midnight&&state.date&&state.delivered)return solve('finalWind','Midnight. The front door is ready.')
+ if(state.signal&&time===midnight){
+ tone(880,.4,.08);tone(660,.65,.08,.23)
+ return solve('cuckoo','Cuckoo slip   •   Month '+callHour+'. Read the attic envelope at midnight.')
+ }
+ show('',phase().name+'   •   Light shifts through the house.')
+}
+function portrait(){
+ if(!state.seam||selected!=='Lens')return say('A painted face in shadow.')
+ selected='';learn('portrait','Her seal is a crescent. Tower wheels   •   Feather, Moon, Flame.')
+}
+function explore(spot){
+ if(place===1){
+ spot('Diary',206,335,234,135,'An open page in his hand.',()=>{
+ if(!state.passage)return say('The leather smells of smoke.')
+ learn('diary','Diary   •   First light: focus lens on thread. Tilt study candle. Letters in log.')
+ })
+ spot('Watch',477,207,210,248,'A pocket watch hangs by a waxed thread.',()=>{
+ if(state.watch)return say('His sister made the case. He made the movement.')
+ if(!state.diary)return say('A seam runs around the case.')
+ if(time!==dawn||selected!=='Lens')return reject('The thread needs focused morning light.')
+ selected='';solve('watch','Thread severed. Two names on the watch. A space for his sister’s seal.')
+ })
+ spot('Press',727,189,202,270,'A die press with a tiny keyway.',()=>{
+ if(!state.watch||!state.portrait)return say('An empty impression in the brass.')
+ if(selected!=='Frame key')return reject('A small key must arm the die.')
+ show('press','Choose the seal from the portrait.')
+ })
+ spot('Relay',953,239,147,211,'Two copper contacts, a narrow gap.',()=>{
+ if(!state.balance)return say('The contacts are cold.')
+ if(selected!=='Pointer')return reject('Bridge the contacts with a thin conductor.')
+ selected='';solve('signal','The relay hums. Wind the study clock at the hour named by the scales.')
+ })
+ }else if(place===2){
+ spot('Train',295,112,663,371,'Three wheels on rusted shafts.',()=>{
+ if(!state.press)return say('The drive belt hangs slack.')
+ if(!state.oiled){
+ if(selected!=='Oil')return reject('The wheels cannot turn dry.')
+ selected='';return learn('oiled','The shafts turn. Each wheel takes a mark in portrait order.')
+ }
+ show('gears','Advance each wheel. Match the portrait order.')
+ })
+ spot('Chain',135,99,99,383,'A chain vanishes into the clouds.')
+ }else if(place===3){
+ spot('Scales',289,112,676,379,'Two dishes and an iron scale.',()=>{
+ if(!state.gears)return say('The beam is pinned.')
+ show('balance','Select two different weights to match the instruction from the tower.')
+ })
+ spot('Crate',83,326,170,157,'A shipping label for a city that changed its name.')
+ }else{
+ spot('Envelope',477,347,270,118,'An unsent letter, glued shut with wax.',()=>{
+ if(!state.cuckoo||time!==midnight)return say('The window casts a long shadow.')
+ if(selected!=='Pointer')return reject('A narrow blade could part the wax.')
+ selected='';learn('attic','Unsent   •   “I left for my sister. Reverse our lullaby on the study bells.”')
+ })
+ spot('Pillow',117,321,267,121,'My childhood pillow still holds a dent.')
+ }
+ button('Stairs',1127,161,124,325,()=>travel(place===1?2:1))
+}
+function ring(){
+ if(code!==Array.from(tune).reverse().join('')){code='';return reject('The bells fall silent. Read the attic letter again.')}
+ solve('bells','Bells   •   Departure day = balanced weight plus the first winding hour.')
+}
+function mechanisms(){
+ if(view==='date'){
+ numberPad(()=>{
+ if(!state.bells||!state.keypad){code='';return reject('The bells have yet to testify.')}
+ if(code!==dateCode()){code='';return reject('The date does not fit his journey.')}
+ solve('date','The lock yields. Leave his letter on the workshop bench, then wind at midnight.')
+ })
+ label('Departure',470,201,34,gold);star(470,273,37)
+ label('Month  /  Day',470,358,25);label('Two digits each',470,400,19)
+ return
+ }
+ const titles={press:'The family seal',gears:'The tower train',balance:'Counterweights',candle:'The candle bracket'}
+ label(titles[view],640,140,32,gold)
+ if(view==='gears'){
+ rotors.forEach((n,i)=>{
+ let x=432+i*208
+ wheel(x,313,91,n*pi/6)
+ disc(x,313,32,ink,gold);label(n,x,313,30)
+ button('Wheel '+i,x-90,223,180,180,()=>{rotors[i]=n%12+1;sweep(360,145,.17)})
+ })
+ control('Engage',546,443,188,54,()=>{
+ if(rotors.join()!==[marks.feather,marks.moon,marks.flame].join())return reject('The teeth slide past one another.')
+ solve('gears','Tower   •   In the cellar balance Moon plus Flame with two weights.')
+ },true)
+ }else if(view==='balance'){
+ scaleArt(640,275,.48)
+ weights.forEach((n,i)=>control(n+' oz',373+i*137,381,120,47,()=>{
+ loads=loads.includes(n)?loads.filter(v=>v!==n):loads.slice(-1).concat(n)
+ },loads.includes(n)))
+ control('Weigh',548,456,184,55,()=>{
+ if(loads.length!==2||loads[0]+loads[1]!==mass())return reject('The beam tilts. Try another pair.')
+ solve('balance','Scale   •   '+mass()+' oz. Bridge the workshop relay. Call at midnight. Exit on left.')
+ },true)
+ }else if(view==='press'){
+ const dies=['Sun','Star','Crescent']
+ dies.forEach((d,i)=>control(d,363+i*192,257,170,76,()=>die=i,die===i))
+ control('Stamp',542,404,196,58,()=>{
+ if(dies[die]!=='Crescent')return reject('The seal does not fit.')
+ solve('press','The watch starts. Its winding train drives the tower above.')
+ },true)
+ }else{
+ painting(476,188,1.25)
+ path('#ffd47166',null,0,640,442,514+tilt*114,350,550+tilt*114,350)
+ star(640,440,16)
+ control('Tilt',398,456,177,55,()=>tilt=(tilt+1)%3)
+ control('Inspect seam',677,456,204,55,()=>{
+ if(tilt!==1)return reject('The beam misses the central catch.')
+ solve('seam','Hidden recess   •   “Look through glass at my sister’s portrait.”')
+ },true)
+ }
+}
+function wheel(x,y,r,a){
+ at(x,y,a,()=>{
+ const p=vertical(-r,2*r,'#ffe4a3','#b07537','#f3c677','#8d4625')
+ for(let i=0;i<24;i++)at(0,0,i*pi/12,()=>{
+ box(-r*.065,-r,r*.13,r*.2,p,black,2,3)
+ if(i%4===0)box(-r*.067,-r*.8,r*.134,r*.8,p,black,2,4)
+ })
+ disc(0,0,r*.81,null,black,r*.17);disc(0,0,r*.81,null,p,r*.13)
+ disc(0,0,r*.26,p,black,3);disc(0,0,r*.13,ink,gold,2)
+ star(0,-r*.81,r*.085,cream)
+ })
+}
+function scaleArt(x,y,s){
+ at(x,y,0,()=>{
+ c.scale(s,s)
+ let diff=loads.reduce((a,b)=>a+b,0)-mass(),rise=state.balance&&view!=='balance'?0:Math.sign(diff)*27
+ box(-15,-112,30,277,brass,ink,3);wood(-97,141,194,28)
+ line(gold,14,-232,-102+rise,232,-102-rise)
+ for(let f of [-1,1]){
+ let x=f*215,y=-102-rise*f
+ line(gold,3,x-88,y+176,x,y,x+88,y+176)
+ oval(x,y+177,99,19,brass,black,4)
+ if(f===-1)box(x-40,y+107,80,72,'#20303b',gold,3,12)
+ else loads.forEach((n,i)=>{box(x-66+i*69,y+117,62,60,rim,gold,2);label(n,x-35+i*69,y+146,28)})
+ }
+ disc(0,-102,28,ink,gold,4);star(0,-102,19)
+ })
+}
+function studyExtras(){
+ if(state.clock)glow(341,172,172,time===dawn?'#ffdc8899':phase().tint+'99')
+ if(state.clean){
+ wood(459,269,53,80)
+ box(466,276,39,66,state.passage?black:'#683927',gold)
+ if(state.passage)label('›',486,306,39)
+ else keyhole(486,311)
+ }
+ if(state.cuckoo&&time===midnight){
+ box(441,111,62,66,cream,rim,2)
+ label('MONTH',472,126,12,ink);label(callHour,472,153,27,rim)
+ oval(472,101,17,10,rim,gold);disc(485,94,8,ink,gold)
+ }
+ if(state.seam)star(805,283,13)
+}
+// Cache the masonry and furniture separately from moving clockwork.
+const backdrop=document.createElement('canvas')
+backdrop.width=1280;backdrop.height=720
+let backdropKey=''
+function annex(now){
+ const k=[place,time,state.watch,state.diary,state.signal,state.balance,state.cuckoo,loads].join('/')
+ if(k!==backdropKey){
+ drawAnnexWalls()
+ backdrop.getContext('2d').drawImage(canvas,0,0)
+ backdropKey=k
+ }else c.drawImage(backdrop,0,0)
+ if(place===1){
+ for(let i=0;i<6;i++)wheel(324+i*143,144,36+i%3*9,now/6000+i)
+ wheel(572,333,63,state.press?now/2200:.3)
+ }
+ if(place===2){
+ for(let i=0;i<3;i++){
+ let x=397+i*238
+ wheel(x,289,128,rotors[i]*pi/6+(state.gears?now/3700*(i===1?-1:1):0))
+ label(rotors[i],x,289,22)
+ }
+ }
+ for(let i=0;i<48;i++)disc(115+i*167%986,105+(i*73+now/350)%355,1.4,'#ffe3aa72')
+}
+function drawAnnexWalls(){
+ const light=phase().tint
+ box(0,60,1280,490,vertical(60,490,'#071421',place===3?'#61473c':'#24525b','#0d1721'))
+ for(let y=73;y<491;y+=46)for(let x=-(y%92);x<1280;x+=138)box(x,y,136,44,null,'#080d174f',2,6)
+ for(let x=0;x<1280;x+=269)wood(x,62,24,442)
+ wood(0,483,1280,72)
+ for(let i=-8;i<9;i++)line(black,2,640+95*i,485,640+112*i,548)
+ if(place!==3){
+ const x=place===4?616:165
+ disc(x,220,124,ink,black,10);disc(x,220,112,vertical(108,224,'#183657',light),gold,3)
+ disc(x+27,199,31,cream);glow(x,220,181,light+'78')
+ for(let i=0;i<8;i++)at(x,220,i*pi/4,()=>line(ink,7,0,0,0,114))
+ disc(x,220,17,brass)
+ path(light+'24',null,0,x-62,280,x+91,275,x+550,492,x+206,492)
+ }
+ if(place===1){
+ for(let i=0;i<6;i++){line(gold,2,324+i*143,63,324+i*143,144)}
+ for(let x of [191,974])wood(x,447,56,58)
+ wood(120,423,989,40)
+ for(let i=0;i<2;i++){
+ let x=221+i*97
+ box(x,345,97,82,'#edc58e',rim,3,5)
+ for(let k=0;k<6;k++)line(rim,1,x+14,357+k*10,x+79-k*3,357+k*10)
+ }
+ glow(572,313,175,'#ffbf5844')
+ if(!state.watch)line(cream,2,572,65,572,256)
+ disc(572,245,19,null,gold,6);disc(572,333,84,brass,black,6)
+ disc(572,333,72,ink,gold,3)
+ if(time===dawn&&state.diary)label('FIRST LIGHT',568,201,18,gold)
+ wood(740,224,164,28);wood(754,251,24,161);wood(734,396,184,28)
+ box(811,243,31,93,brass,black,2);wood(780,321,92,32);keyhole(827,338)
+ wheel(825,228,41,0)
+ box(958,296,111,127,ink,gold,3,10)
+ for(let x of [985,1042]){disc(x,344,15,brass);line(gold,3,x,328,x,254);disc(x,254,8,gold)}
+ if(state.signal)line(cream,5,985,344,1042,344)
+ star(1014,391,15,state.signal?cream:rim)
+ }else if(place===2){
+ for(let x of [142,179,1010,1045])for(let y=66;y<480;y+=18)oval(x,y,6,13,null,brass,3)
+ disc(635,292,231,ink,gold,5)
+ for(let i=0;i<60;i++)at(635,292,i*pi/30,()=>line(gold,i%5?2:5,0,-221,0,i%5?-210:-194))
+ }else if(place===3){
+ for(let i=0;i<3;i++){wood(52+i%2*108,370-i*85,174,100);line(rim,9,64+i%2*108,380-i*85,211+i%2*108,461-i*85)}
+ for(let x of [324,960]){glow(x,216,175,'#ff9e3388');box(x-18,190,36,63,cream,brass,6,10)}
+ scaleArt(640,292,1.07)
+ }else{
+ for(let x of [30,1240])line('#4b271d',37,x,396,622,26)
+ wood(77,393,341,84);box(89,359,318,59,'#3b6575',black,4,20);oval(176,361,79,27,'#d4ae87',rim,3)
+ wood(448,432,366,37);wood(474,465,24,49);wood(765,465,24,49)
+ box(522,360,180,74,'#f5d49a',rim,3)
+ line(rim,2,522,360,612,410,702,360);disc(612,407,14,'#9c3423',gold)
+ if(time===midnight&&state.cuckoo)glow(612,382,140,'#ffde8299')
+ for(let i=0;i<6;i++)wood(852+i%2*15,453-i*29,128,27)
+ }
+ wood(1123,143,133,344);box(1134,155,111,321,black,gold)
+ for(let i=0;i<10;i++)wood(1141,460-i*23,97,17)
+ label(place===1?'Tower ↑':'Bench ↓',1189,200,21,gold)
+ box(0,61,1280,485,texture)
+
+}
+
+let ending='',wound=false
+const tales={
+ A:['The Long Way Home','At the station two hands wave. You take the train home.'],
+ B:['The Cellar Door','You slip into the orchard. The tower still keeps its secret.'],
+ C:['The Apprentice’s Promise','Your first watch ticks beside his. Tomorrow you open the shop.']
+}
+let earned=new Set()
+try{earned=new Set(JSON.parse(localStorage.getItem('study.endings')||'[]'))}catch{}
+const locks=['clock','journal','music','desk','frame','safe','keypad','gears','balance','bells','date','vault','gauge','barrel']
+function chainBar(){
+ const steps=[['Wind','clock'],['Marks','journal'],['Tune','music'],['Oil','clean'],['Desk','desk'],['Frame','frame'],['Safe','safe'],['Slip','keypad'],['Hinge','passage'],['Seal','press'],['Gears','gears'],['Mass','balance'],['Vault','vault'],['Dial','gauge'],['Cask','barrel'],['Relay','signal'],['Bird','cuckoo'],['Bells','bells'],['Date','date'],['Mail','delivered'],['Door','won']]
+ label('CHAIN',53,692,17,gold)
+ const current=steps.findIndex(([,k])=>!state[k])
+ steps.forEach(([t,k],i)=>{
+ let x=122+i*44,p=state[k]?'#9cdac1':current===i?gold:'#9cabb0'
+ if(i)line('#857458',1,x-35,682,x-9,682)
+ disc(x,682,8,state[k]?'#22594e':ink,p,current===i?3:1)
+ if(state[k])line(cream,2,x-4,682,x-1,685,x+5,678)
+ label(t,x,705,14,p)
+ })
+ label(locks.filter(k=>state[k]).length+'/14 LOCKS',1124,692,16,gold)
+ label(earned.size+'/3 ENDINGS',1221,692,15,cream)
+}
+const pinLocks={
+ vault:['Portrait safe','Feather  /  Flame  /  Moon',()=>[marks.feather,marks.flame,marks.moon],'Brass compass   •   Follow its needle to the noon blueprint.','Compass'],
+ gauge:['Pressure gauge','Read the blueprint at noon.',()=>[marks.flame,marks.moon,marks.feather],'Pressure steady. At dusk, weigh the cellar spares.'],
+ barrel:['Barrel latch','Use the spare weights.',()=>[Math.max(...weights),Math.min(...weights),mass()],'Lantern   •   Seek invisible ink on the tower wall and cellar floor.','Lantern']
+}
+function extraPanel(){
+ if(pinLocks[view]){
+ const [name,clue,answer,note,item]=pinLocks[view]
+ label(name,468,227,29,gold);star(468,292,30);label(clue,468,370,18)
+ numberPad(()=>{
+ if(code!==answer().join('')){code='';return reject('The tumblers rebound. Check the order.')}
+ solve(view,note,...(item?[item]:[]))
+ })
+ return true
+ }
+ if(view==='choice'){
+ label('The last threshold',640,164,34)
+ label(state.finalWind?'The latch lifts at midnight.':'The upper bolt holds. Another route lies below.',640,227,23,gold)
+ if(state.finalWind)control('Take the front door',480,267,320,54,()=>escapeHouse('A'),true)
+ control('Visit cellar exit',480,339,320,54,()=>travel(3))
+ control('Stay a little longer',480,411,320,54,()=>show(''))
+ return true
+ }
+ if(view==='exit'||view==='promise'){
+ const cellar=view==='exit'
+ label(cellar?'The orchard beyond':'A place beside his',640,184,35,gold)
+ label(cellar?'The hatch leads outside. Leave the house?':'Leave the ticking watch on his bench?',640,263,24)
+ control(cellar?'Climb out':'Set it down',480,322,320,55,()=>escapeHouse(cellar?'B':'C'),true)
+ control('Keep exploring',480,400,320,48,()=>show(''))
+ return true
+ }
+ return false
+}
+function extraSpots(spot){
+ const quiet=()=>say('Only old scratches.')
+ if(place===0){
+ spot('Mini safe',106,142,82,57,'A shallow brass box beside the portrait.',()=>{
+ if(!state.portrait||time!==dawn||state.vault)return quiet()
+ show('vault','The dawn carving gives the order of the marks.')
+ })
+ spot('Tea tin',248,480,60,50,'A dented tin. Only bergamot remains.')
+ }else if(place===1){
+ spot('Blueprint',187,254,224,72,'A blue roll curled around a ruler.',()=>{
+ if(!state.vault||time!==noon)return quiet()
+ learn('plan','Noon   •   Gauge order is Flame, Moon, Feather.')
+ })
+ spot('Bench',441,427,262,56,'His writing mat bears two circles and a letter slot.',()=>{
+ if(wound)return show('promise')
+ if(!state.attic)return quiet()
+ solve('delivered','Letter delivered. After setting the departure date, wind to midnight.')
+ })
+ spot('Sheet music',740,91,137,87,'A waltz for a violin with no strings.')
+ }else if(place===2){
+ spot('Gauge',958,161,125,141,'A needle frozen behind glass.',()=>{
+ if(!state.gears||!state.plan||time!==noon||state.gauge)return quiet()
+ show('gauge','The sunbeam exposes the calibration wheels.')
+ })
+ spot('Wall',43,223,93,124,'Ink stains between the stones.',()=>{
+ if(!state.barrel||selected!=='Lantern')return quiet()
+ learn('wall','Ink   •   The second watch sleeps under the attic eaves. Find its maker’s letters.')
+ })
+ spot('Broken cog',781,417,115,68,'One tooth missing. A home for a spider.')
+ }else if(place===3){
+ spot('Orchard exit',59,117,184,183,'A way out to the orchard. The hinges are stiff.',()=>{
+ if(!state.balance)return reject('The scale beam pins the hatch.')
+ if(!state.greased){
+ if(selected!=='Oil')return reject('The hinge is seized.')
+ selected='';return learn('greased','The cellar exit swings freely. Turn the brass key.')
+ }
+ if(selected!=='Brass key')return reject('The lock needs a brass key.')
+ show('exit')
+ })
+ spot('Weights',727,422,162,65,'Spare iron weights stamped with initials.',()=>{
+ if(!state.gauge||time!==dusk||!state.balance)return quiet()
+ learn('weights','Cask   •   Heaviest spare, lightest spare, balanced total. Check the scale set.')
+ })
+ spot('Barrel',988,320,120,160,'A banded barrel with a recessed latch.',()=>{
+ if(!state.weights||time!==dusk||state.barrel)return quiet()
+ show('barrel','The markings glow at sundown.')
+ })
+ spot('Floor',375,439,254,52,'A loose board under the scale.',()=>{
+ if(!state.barrel||selected!=='Lantern')return quiet()
+ learn('floor','Ink   •   The apprentice used the brass desk key for winding.')
+ })
+ }else{
+ spot('Postcard',824,157,125,89,'The postmark has run.',()=>{
+ if(!state.wall||time!==midnight)return quiet()
+ learn('post','“By midnight, shine your lantern over the bed.”')
+ })
+ spot('Air mail',963,161,116,83,'A paper swallow folded into an envelope.',()=>{
+ if(!state.post||!state.floor)return quiet()
+ learn('air','“Wind what you find. Make room beside my work on the bench.”')
+ })
+ if(revealed())spot('Timepiece',188,218,116,103,'A half-finished watch glows under the lantern.',()=>{
+ if(!state.air)return say('Two attic letters bear this maker’s mark.')
+ if(!state.pocket){selected='';return learn('pocket','The second watch rests in your palm. Its spring is slack.')}
+ if(selected!=='Brass key')return reject('The square winding socket is empty.')
+ wound=true;solve('wound','A small heartbeat. The bench has a matching hollow.')
+ })
+ }
+}
+function revealed(){return state.pocket||state.post&&time===midnight&&selected==='Lantern'}
+function lantern(x,y){
+ glow(x,y,46,'#ffad4299');disc(x,y-20,10,null,gold,3)
+ box(x-14,y-15,28,37,vertical(y-15,37,cream,'#ffac2b'),rim,3,5)
+ for(let n of [-18,19])box(x-19,y+n,38,7,brass)
+}
+function details(now){
+ if(state.clock){
+ box(0,61,1280,486,phase().tint+({6:'12',12:'23',18:'39',0:'68'})[time])
+ glow(phase().value===midnight?992:310,188,391,phase().tint+'45')
+ }
+ if(place===0){
+ box(112,147,69,49,ink,gold,2,5);keyhole(147,171)
+ if(time===dawn&&state.portrait)glow(146,170,80,'#ffd77571')
+ box(257,486,39,36,'#25605b',gold,2);star(276,504,11)
+ }else if(place===1){
+ box(199,263,187,56,'#173c68','#98cee8',2)
+ for(let x of [232,281,341])disc(x,291,20,null,'#98cee8')
+ if(state.vault&&time===noon)glow(302,294,110,'#ffffac77')
+ box(456,428,236,33,'#20353a',gold,1)
+ label(state.delivered?'Delivered':'Writing mat',574,445,18)
+ box(760,96,88,74,cream,rim)
+ for(let y=111;y<152;y+=8)line(rim,1,767,y,839,y)
+ label('♫',805,133,35,ink)
+ }else if(place===2){
+ disc(1023,229,58,brass,black,4);disc(1023,229,47,cream)
+ for(let i=-5;i<=5;i++)at(1023,229,i*.39,()=>line(ink,2,0,-44,0,-37))
+ line(rim,5,1023,229,1046,206)
+ if(time===noon&&state.plan)glow(1023,218,99,'#ffc955aa')
+ wheel(837,451,32,1);box(828,416,16,11,ink)
+ box(48,243,82,66,ink,rim,3);star(89,276,20)
+ if(selected==='Lantern'){lantern(90,278);if(state.wall)label('EAVES',90,332,19,cream)}
+ }else if(place===3){
+ wood(64,119,171,179);box(75,130,148,157,ink,gold);keyhole(148,218);label('EXIT',148,166,23,gold)
+ wood(993,318,110,164,24)
+ for(let y of [344,444])box(990,y,116,14,brass)
+ keyhole(1048,397)
+ weights.forEach((n,i)=>{box(725+i*40,446-n*2,36,35+n*2,ink,gold,1,4);label(n,743+i*40,462,20)})
+ if(time===dusk&&state.gauge)glow(794,453,114,'#ff932989')
+ line(gold,1,386,475,584,475)
+ if(selected==='Lantern'){lantern(477,461);if(state.floor)label('WIND',551,461,18,cream)}
+ }else{
+ for(let x of [830,970]){
+ box(x,168,104,66,cream,rim,2);line(rim,2,x,169,x+52,213,x+104,169);disc(x+52,213,10,rim)
+ }
+ if(revealed()){
+ glow(247,274,194+5*Math.sin(now/198),'#ffb640ee')
+ lantern(159,276);disc(247,220,14,null,gold,5)
+ disc(247,271,49,cream,brass,7);wheel(248,272,35,wound?now/1350:.5)
+ label('The unfinished watch',247,338,19,cream)
+ }
+ }
+}
+
+function animate(){draw();requestAnimationFrame(animate)}
+animate()
+</script>
+</html>
